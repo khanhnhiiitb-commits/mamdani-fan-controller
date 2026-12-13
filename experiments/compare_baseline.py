@@ -1,7 +1,8 @@
-"""Section 5.3 Output smoothness (Table 5.3, Figure 5.1): H = 50 %, T = 13..17 C in 0.1 C steps.
+"""Sections 5.2-5.3: baseline comparison.
 
-Compares the Mamdani output with the crisp baseline around the 15 C threshold.
-(Table 5.2, the five-case comparison, can be added to this file by whoever owns section 5.2.)
+5.2  Table 5.2: Mamdani vs crisp baseline on the five test cases C1-C5.
+5.3  Table 5.3, Figure 5.1 (output smoothness): H = 50 %, T = 13..17 C in 0.1 C steps,
+     Mamdani output vs crisp baseline around the 15 C threshold.
 """
 import numpy as np
 import matplotlib.pyplot as plt
@@ -11,8 +12,19 @@ from src.baseline import baseline
 from src.controller import mamdani
 
 
+CASES = [('C1', 0, 0), ('C2', 20, 50), ('C3', 40, 100), ('C4', 14.9, 50), ('C5', 15.1, 50)]
+
+
 def main(show=False):
-    print('=== 5.3 OUTPUT SMOOTHNESS ===')
+    print('=== 5.2 COMPARISON WITH THE CRISP BASELINE (Table 5.2) ===')
+    rows = []
+    for name, t, h in CASES:
+        m, b = mamdani(t, h)['result'], baseline(t, h)
+        print(f'{name}: T={t}, H={h} | Mamdani={m:.2f}% | Baseline={b:.2f}%')
+        rows.append([name, t, h, round(float(m), 2), round(float(b), 2)])
+    write_csv('Table_5_2_Comparison.csv', ['Case', 'T_C', 'H_pct', 'Mamdani_pct', 'Baseline_pct'], rows)
+
+    print('\n=== 5.3 OUTPUT SMOOTHNESS ===')
     ts = np.arange(130, 171) / 10
     ys = np.array([mamdani(t, 50)['result'] for t in ts])
     bs = np.array([baseline(t, 50) for t in ts])
@@ -29,7 +41,7 @@ def main(show=False):
     ax.plot(ts, ys, label='Mamdani')
     ax.step(ts, bs, where='post', label='Crisp baseline')
     ax.axvline(15, linestyle=':', alpha=.6)
-    ax.set(xlabel='Temperature T (C)', ylabel='Fan-speed command (%)', title='H = 50%')
+    ax.set(xlabel='Temperature T (°C)', ylabel='Fan-speed command (%)', title='H = 50%')
     ax.grid(alpha=.2)
     ax.legend()
     save(fig, 'Figure_5_1_Smoothness.png')

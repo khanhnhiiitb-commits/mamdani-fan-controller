@@ -22,7 +22,7 @@ def main():
         dec[label] = (int(np.count_nonzero(diff < -1e-9)), diff.size)
 
     table = [
-        ['Unique antecedent combinations', f'{RULES.size}/9'],
+        ['Unique antecedent combinations', f'{RULES.size}/9'],  # by construction: 3 x 3 table
         ['Input pairs with active rules', f'{covered}/{count.size}'],
         ['Active rules per pair', f'{count.min():.0f}-{count.max():.0f}'],
         ['Minimum of maximum firing strengths', f'{strength.min():.2f}'],

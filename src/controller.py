@@ -30,15 +30,24 @@ def fuzzify(t, h):
     return membership(t, 10, 20, 30), membership(h, 25, 50, 75)
 
 
-def mamdani(t, h, rules=RULES):
-    """Mamdani inference: min (AND, implication), max (aggregation), discrete centroid."""
+def mamdani(t, h, rules=RULES, step=1.0):
+    """Mamdani inference: min (AND, implication), max (aggregation), discrete centroid.
+
+    step: output-grid step in % (default 1.0 -> u = 0, 1, ..., 100). A finer step is only
+    used to show how the centroid depends on the grid (Section 4.7).
+    """
     if not (0 <= t <= 40 and 0 <= h <= 100):
         raise ValueError('Input outside the model domain')
+    if step == 1.0:
+        u, out_mf = U, OUTPUT_MF
+    else:
+        u = np.linspace(0, 100, int(round(100 / step)) + 1)
+        out_mf = membership(u, 25, 50, 75)
     mt, mh = fuzzify(t, h)
-    alpha = np.minimum(mt[:, None], mh[None, :]).ravel()               
-    clipped = np.minimum(alpha[:, None], OUTPUT_MF[rules.ravel()])   
-    agg = clipped.max(axis=0)                                         
+    alpha = np.minimum(mt[:, None], mh[None, :]).ravel()               # AND = min, R1..R9
+    clipped = np.minimum(alpha[:, None], out_mf[rules.ravel()])        # implication = min
+    agg = clipped.max(axis=0)                                          # aggregation = max
     den = agg.sum()
-    num = U @ agg
+    num = u @ agg
     return dict(mt=mt, mh=mh, alpha=alpha, clipped=clipped, agg=agg,
                 num=num, den=den, result=num / den if den > 0 else np.nan)

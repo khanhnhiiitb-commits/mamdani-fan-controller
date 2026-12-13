@@ -1,8 +1,27 @@
+from fractions import Fraction
+
 import numpy as np
 import matplotlib.pyplot as plt
 
 from common import finish, parse_show, save, write_csv
 from src.controller import LABELS, RULES, U, mamdani
+
+
+def mu_manual(u):
+    """Aggregated output of the worked example (24 C, 55 %) in closed form (Section 4.4)."""
+    u = Fraction(u)
+    if u <= 25:
+        return Fraction(0)
+    if u < 40:
+        return (u - 25) / 25
+    if u <= 60:
+        return Fraction(6, 10)
+    if u < 65:
+        return (75 - u) / 25
+    return Fraction(4, 10)
+
+
+SEGMENTS = [(0, 25), (26, 39), (40, 60), (61, 64), (65, 100)]   # Table 4.4 (manual sums)
 
 
 def main(t=24, h=55, show=False):
@@ -33,6 +52,32 @@ def main(t=24, h=55, show=False):
         print(f'Fan {name}: clipping height = {height:.2f}')
     print(f'Discrete centroid: {d["num"]:.2f} / {d["den"]:.2f} = {d["result"]:.4f}%')
     assert np.isclose(d['result'], 2088.4 / 33.2)
+
+    print('\n=== 4.5 MANUAL CENTROID SUMS BY SEGMENT (Table 4.4) ===')
+    rows, tot_m, tot_um = [], Fraction(0), Fraction(0)
+    for lo, hi in SEGMENTS:
+        pts = range(lo, hi + 1)
+        sm = sum(mu_manual(u) for u in pts)
+        sum_um = sum(u * mu_manual(u) for u in pts)
+        tot_m, tot_um = tot_m + sm, tot_um + sum_um
+        print(f'{lo:>3}-{hi:<3} points={len(pts):>3}  sum mu={float(sm):8.2f}  sum u*mu={float(sum_um):9.2f}')
+        rows.append([f'{lo}-{hi}', len(pts), float(sm), float(sum_um)])
+    rows.append(['Total', 101, float(tot_m), float(tot_um)])
+    write_csv('Table_4_4_Manual_Segments.csv', ['Segment_u', 'Points', 'Sum_mu', 'Sum_u_mu'], rows)
+    assert tot_m == Fraction(332, 10) and tot_um == Fraction(20884, 10)
+    assert np.allclose([float(mu_manual(u)) for u in U], d['agg'])   # manual curve = program curve
+
+    print('\n=== 4.7 NUMERICAL VERIFICATION (manual vs program) ===')
+    manual = float(tot_um / tot_m)
+    print(f'Numerator   manual {float(tot_um):.1f} | program {d["num"]:.1f}')
+    print(f'Denominator manual {float(tot_m):.1f} | program {d["den"]:.1f}')
+    print(f'u*          manual {manual:.4f} | program {d["result"]:.4f}')
+    write_csv('Table_4_7_Manual_vs_Program.csv', ['Quantity', 'Manual', 'Program'],
+              [['Numerator', float(tot_um), round(float(d['num']), 4)],
+               ['Denominator', float(tot_m), round(float(d['den']), 4)],
+               ['u* (%)', round(manual, 4), round(float(d['result']), 4)]])
+    fine = mamdani(t, h, step=0.1)['result']
+    print(f'Output grid step 0.1%: u* = {fine:.2f}% (step 1%: {d["result"]:.2f}%)')
 
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.plot(U, d['clipped'][4], '--', label='R5: Medium (0.6)')

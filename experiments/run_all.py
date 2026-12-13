@@ -12,7 +12,8 @@ import sys
 from pathlib import Path
 
 SCRIPTS = [
-    'verify_example.py',     # 4.2-4.4, 4.7 worked example
+    'plot_membership.py',    # 3.3 membership-function figures (Figures 3.2-3.4)
+    'verify_example.py',     # 4.2-4.5, 4.7 worked example
     'simulation.py',         # 4.8 simulation tables and figures
     'compare_baseline.py',   # 5.2-5.3 baseline comparison, smoothness
     'sensitivity_r3.py',     # 5.4 sensitivity (rule R3)
