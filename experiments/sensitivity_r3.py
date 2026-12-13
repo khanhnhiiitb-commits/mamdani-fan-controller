@@ -5,7 +5,7 @@ import matplotlib.pyplot as plt
 from common import finish, parse_show, save, write_csv
 from src.controller import MODIFIED, mamdani
 
-CASES = [('C1', 5, 10), ('C2', 20, 50), ('C3', 35, 90), ('C4', 14.9, 50), ('C5', 15.1, 50),
+CASES = [('C1', 0, 0), ('C2', 20, 50), ('C3', 40, 100), ('C4', 14.9, 50), ('C5', 15.1, 50),
          ('S1', 5, 90), ('S2', 10, 60), ('S3', 15, 75)]
 
 
@@ -27,7 +27,7 @@ def main(show=False):
     fig, ax = plt.subplots(figsize=(8, 4))
     ax.bar(x - .18, before[-3:], .36, label='Original R3')
     ax.bar(x + .18, after[-3:], .36, label='Modified R3')
-    ax.set_xticks(x, ['S1: 5 C, 90%', 'S2: 10 C, 60%', 'S3: 15 C, 75%'])
+    ax.set_xticks(x, ['S1: 5 °C, 90%', 'S2: 10 °C, 60%', 'S3: 15 °C, 75%'])
     ax.set(ylabel='Fan-speed command (%)', ylim=(0, 100))
     ax.legend()
     ax.grid(axis='y', alpha=.2)
