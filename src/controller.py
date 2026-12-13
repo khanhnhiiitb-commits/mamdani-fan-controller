@@ -1,9 +1,3 @@
-"""Mamdani fuzzy controller: membership functions, nine rules, inference, discrete centroid.
-
-Parameters follow Table 3.2 of the report (T: 10/20/30, H: 25/50/75, u: 25/50/75).
-Defuzzification is the DISCRETE centroid on the output grid u = 0, 1, ..., 100 (step 1 %).
-If a parameter or a rule changes, update code, figures, tables and report together.
-"""
 import numpy as np
 
 U = np.arange(101, dtype=float)  # output grid: 0, 1, ..., 100 %
@@ -13,7 +7,7 @@ RULES = np.array([[0, 0, 1],
                   [0, 1, 2],
                   [1, 2, 2]])
 MODIFIED = RULES.copy()
-MODIFIED[0, 2] = 0  # sensitivity case: R3 (Low T, High H) Fan Medium -> Fan Low
+MODIFIED[0, 2] = 0  
 
 
 def membership(x, a, b, c):
@@ -28,7 +22,7 @@ def membership(x, a, b, c):
     ])
 
 
-OUTPUT_MF = membership(U, 25, 50, 75)  # shape (3, 101)
+OUTPUT_MF = membership(U, 25, 50, 75) 
 
 
 def fuzzify(t, h):
@@ -41,9 +35,9 @@ def mamdani(t, h, rules=RULES):
     if not (0 <= t <= 40 and 0 <= h <= 100):
         raise ValueError('Input outside the model domain')
     mt, mh = fuzzify(t, h)
-    alpha = np.minimum(mt[:, None], mh[None, :]).ravel()               # firing strengths R1..R9
-    clipped = np.minimum(alpha[:, None], OUTPUT_MF[rules.ravel()])    # implication (clipping)
-    agg = clipped.max(axis=0)                                          # aggregation
+    alpha = np.minimum(mt[:, None], mh[None, :]).ravel()               
+    clipped = np.minimum(alpha[:, None], OUTPUT_MF[rules.ravel()])   
+    agg = clipped.max(axis=0)                                         
     den = agg.sum()
     num = U @ agg
     return dict(mt=mt, mh=mh, alpha=alpha, clipped=clipped, agg=agg,

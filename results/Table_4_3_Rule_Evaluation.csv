@@ -1,0 +1,10 @@
+Rule,T set,H set,Consequent,mu_T,mu_H,alpha
+R1,Low,Low,Low,0.0,0.0,0.0
+R2,Low,Medium,Low,0.0,0.8,0.0
+R3,Low,High,Medium,0.0,0.2,0.0
+R4,Medium,Low,Low,0.6,0.0,0.0
+R5,Medium,Medium,Medium,0.6,0.8,0.6
+R6,Medium,High,High,0.6,0.2,0.2
+R7,High,Low,Medium,0.4,0.0,0.0
+R8,High,Medium,High,0.4,0.8,0.4
+R9,High,High,High,0.4,0.2,0.2
