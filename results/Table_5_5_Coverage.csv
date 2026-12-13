@@ -1,0 +1,10 @@
+Criterion,Result
+Unique antecedent combinations,9/9
+Input pairs with active rules,4141/4141
+Active rules per pair,1-4
+Minimum of maximum firing strengths,0.50
+Minimum centroid denominator,22.12
+Undefined outputs,0
+Output range on grid (%),19.18-80.82
+Decreasing T steps (H fixed),328/4040
+Decreasing H steps (T fixed),312/4100
